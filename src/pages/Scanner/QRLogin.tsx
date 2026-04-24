@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { MagicCard, GoldButton } from '../../components/UI';
+import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Scan, ShieldCheck, XCircle } from 'lucide-react';
 
@@ -25,10 +26,16 @@ export const QRLogin: React.FC = () => {
     scannerRef.current = scanner;
 
     function onScanSuccess(decodedText: string) {
-      // Simulate validating the session from another app
-      console.log(`Scan Result: ${decodedText}`);
-      setScanResult(decodedText);
-      scanner.clear(); // Stop scanning on success
+      if (decodedText.startsWith('gameid_session:')) {
+        const sessionId = decodedText.split(':')[1];
+        setScanResult(sessionId);
+        
+        // Notify terminal that it's being scanned
+        localStorage.setItem(`gameid_auth_${sessionId}`, JSON.stringify({ status: 'scanned' }));
+        scanner.clear();
+      } else {
+        console.warn("Unknown glyph detected");
+      }
     }
 
     function onScanFailure() {
@@ -42,9 +49,20 @@ export const QRLogin: React.FC = () => {
     };
   }, []);
 
+  const { user } = useAuth();
+
   const handleConfirmLogin = () => {
-    // Mock confirmation logic
-    alert(`Identified magical link. Access granted to realm session: ${scanResult}`);
+    if (!scanResult || !user) return;
+
+    // Broadcast authentication to the terminal
+    const authData = {
+      status: 'confirmed',
+      user: user
+    };
+
+    localStorage.setItem(`gameid_auth_${scanResult}`, JSON.stringify(authData));
+    
+    alert(`Establishing connection to the other realm... Welcome, ${user.heroId}!`);
     navigate('/');
   };
 

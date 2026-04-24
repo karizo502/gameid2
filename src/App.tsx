@@ -9,6 +9,7 @@ import { Profile } from './pages/Avatar/Profile';
 import { Login } from './pages/Auth/Login';
 import { Register } from './pages/Auth/Register';
 import { QRLogin } from './pages/Scanner/QRLogin';
+import { LoginTerminal } from './pages/Terminal/LoginTerminal';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
@@ -30,6 +31,7 @@ function App() {
       {/* Public Routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/terminal" element={<LoginTerminal />} />
 
       {/* Protected App Routes */}
       <Route path="/" element={
